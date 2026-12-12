@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+.next-test/
+out/
+
+# Passwords and the GitHub token live here. Never commit them.
+.env.local
+.env*.local
+
+# Local test copy of the website, made by tests/run-local.sh
+.test-site/
+
+# Vercel
+.vercel
+
+# Editor / OS
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+npm-debug.log*
