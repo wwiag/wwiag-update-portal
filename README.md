@@ -83,8 +83,9 @@ If that happens, stop the server, delete `.next`, and start again.
 
 1. The website repository lives in the group's GitHub account, and Vercel
    hosts it (Framework preset: Other, no build command).
-2. Put this admin app in its own repository in the same account, and import
-   it into Vercel as a second project (Next.js).
+2. This admin app's code is in its own private repository,
+   `AstroCode12345/wwiag-admin-portal`. Import it into Vercel as a second
+   project (Next.js).
 3. Make a **fine-grained** GitHub token: only the website repository,
    Contents: Read and write. Note when it expires.
 4. In the admin project's Vercel settings, add `ADMIN_PASSWORD`,
