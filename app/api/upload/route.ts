@@ -13,7 +13,9 @@ import { todayIn } from "../../../lib/rules.mjs";
  */
 
 const FOLDER = "images/events";
-const MAX_BYTES = 4 * 1024 * 1024;
+// Vercel refuses any request over 4.5 MB, and the picture arrives as text a
+// third bigger than the file, so 3 MB is the most that can get through.
+const MAX_BYTES = 3 * 1024 * 1024;
 
 // Only formats a browser shows inline. Never SVG: it can carry scripts,
 // and these files are served from the website's own address.
@@ -45,7 +47,7 @@ export async function POST(req: Request) {
     }, { status: 400 });
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = (await req.json().catch(() => null)) ?? {};
   const type = TYPES[String(body.contentType)];
   if (!type) {
     return NextResponse.json({ error: "Please use a JPG, PNG, WebP or GIF image." }, { status: 400 });
@@ -58,7 +60,7 @@ export async function POST(req: Request) {
   }
   if (bytes.length > MAX_BYTES) {
     return NextResponse.json({
-      error: `That image is ${(bytes.length / 1024 / 1024).toFixed(1)} MB. Please use one under 4 MB.`,
+      error: `That image is ${(Math.ceil(bytes.length / 104857.6) / 10).toFixed(1)} MB, and the most is 3 MB. Please use a smaller one.`,
     }, { status: 400 });
   }
   // Check the file really is the kind of image it claims to be.

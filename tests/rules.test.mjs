@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   todayIn, isDate, isLink, isImage, cleanEvent, cleanMembers,
-  removedPast, buildPublish,
+  removedPast, buildPublish, versionOf,
 } from "../lib/rules.mjs";
 
 const ev = (date, title, extra = {}) => ({ date, title, time: "", place: "", description: "", flyer: "", flyerAlt: "", signupUrl: "", signupLabel: "", ...extra });
@@ -137,4 +137,12 @@ test("the Planning Group can't be emptied", () => {
 test("honorary is only true when sent as true", () => {
   const out = cleanMembers([person("A", "B", { honorary: "yes" }), person("C", "D", { honorary: true })]);
   assert.deepEqual(out.map(m => m.honorary), [false, true]);
+});
+
+test("the version changes when events or the Planning Group change, and only then", () => {
+  const v = versionOf(LIVE);
+  assert.equal(versionOf(structuredClone(LIVE)), v);
+  assert.equal(versionOf({ ...LIVE, somethingElse: 1 }), v);
+  assert.notEqual(versionOf({ ...LIVE, events: [...LIVE.events, ev("2027-03-01", "New")] }), v);
+  assert.notEqual(versionOf({ ...LIVE, planningGroup: { ...LIVE.planningGroup, year: 2030 } }), v);
 });

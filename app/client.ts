@@ -10,6 +10,7 @@ export const setToken = (t: string) => localStorage.setItem(KEY, t);
 export const clearToken = () => localStorage.removeItem(KEY);
 
 export class SignedOut extends Error {}
+export type ApiError = Error & { problems?: string[]; status?: number };
 
 /** Call one of this app's own /api routes with the saved sign-in. */
 export async function api<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T> {
@@ -22,8 +23,9 @@ export async function api<T = Record<string, unknown>>(path: string, body?: unkn
   if (res.status === 401) { clearToken(); throw new SignedOut(); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || "Something went wrong. Please try again.") as Error & { problems?: string[] };
+    const err = new Error(data.error || "Something went wrong. Please try again.") as ApiError;
     err.problems = Array.isArray(data.problems) ? data.problems : undefined;
+    err.status = res.status;
     throw err;
   }
   return data as T;
@@ -47,6 +49,11 @@ export const blankEvent = (): Event => ({
   flyer: "", flyerAlt: "", signupUrl: "", signupLabel: "",
 });
 export const blankMember = (): Member => ({ title: "", first: "", last: "", honorary: false });
+
+/** A change to one event: the fields that changed, or a function of the
+ *  event as it is now (for changes that finish later, like an upload, so
+ *  typing done in the meantime is kept). */
+export type EventPatch = Partial<Event> | ((current: Event) => Partial<Event>);
 
 /** Fill in any missing fields, so the editor never meets an undefined. */
 export function normalise(c: Partial<Content>): Content {
@@ -99,6 +106,9 @@ export function displayName(m: Member) {
  * about 300 pixels wide. 1,400 pixels on the longest side stays sharp when
  * opened full size. Same approach as the ICB admin page.
  */
+/** The most the server accepts (Vercel refuses requests over 4.5 MB). */
+export const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+
 export async function prepareImage(file: File): Promise<{ dataUrl: string; contentType: string }> {
   const MAX_EDGE = 1400;
   const original = await new Promise<string>((res, rej) => {

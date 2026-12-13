@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   api, getToken, clearToken, SignedOut, normalise, blankEvent, blankMember, sortMembers,
-  type Content, type Event, type Member,
+  type Content, type Event, type Member, type EventPatch, type ApiError,
 } from "../client";
 import {
   EventCard, PastEvent, PeopleEditor, PeoplePreview, eventIssues, isBlank, Icon, SITE_URL,
@@ -11,7 +11,7 @@ import {
 
 type EventRow = { key: string; ev: Event; isNew: boolean; past: boolean };
 type PersonRow = { key: string; m: Member };
-type Loaded = { content: Content; mock: boolean; repo: string; today: string };
+type Loaded = { content: Content; mock: boolean; repo: string; today: string; version: string };
 
 let counter = 0;
 const nextKey = () => `k${++counter}`;
@@ -40,6 +40,7 @@ export default function Editor() {
   const [problems, setProblems] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [toast, setToast] = useState<{ text: string; kind: "ok" | "error" } | null>(null);
+  const [conflict, setConflict] = useState(false);
 
   const signOut = useCallback(() => { clearToken(); router.replace("/"); }, [router]);
 
@@ -56,13 +57,14 @@ export default function Editor() {
     setSaved(JSON.stringify(payload(ev, pp, content.planningGroup.year)));
     setProblems([]);
     setShowErrors(false);
+    setConflict(false);
   }, []);
 
   const load = useCallback(async () => {
     setLoadError("");
     try {
-      const data = await api<{ content: Content; mock: boolean; repo: string; today: string }>("/api/content");
-      take(data.content, { mock: data.mock, repo: data.repo, today: data.today });
+      const data = await api<{ content: Content; mock: boolean; repo: string; today: string; version: string }>("/api/content");
+      take(data.content, { mock: data.mock, repo: data.repo, today: data.today, version: data.version });
     } catch (e) {
       if (e instanceof SignedOut) { router.replace("/"); return; }
       setLoadError(e instanceof Error ? e.message : "Could not load the website's content.");
@@ -102,8 +104,10 @@ export default function Editor() {
   const upcoming = events.filter(r => !r.past);
   const past = events.filter(r => r.past).sort((a, b) => b.ev.date.localeCompare(a.ev.date));
 
-  function updateEvent(key: string, ev: Event) {
-    setEvents(list => list.map(r => (r.key === key ? { ...r, ev } : r)));
+  function updateEvent(key: string, patch: EventPatch) {
+    setEvents(list => list.map(r => (r.key === key
+      ? { ...r, ev: { ...r.ev, ...(typeof patch === "function" ? patch(r.ev) : patch) } }
+      : r)));
   }
   function addEvent() {
     const row = { key: nextKey(), ev: blankEvent(), isNew: true, past: false };
@@ -131,17 +135,19 @@ export default function Editor() {
     }
     setBusy(true);
     try {
-      const out = await api<{ content: Content; unchanged?: boolean }>("/api/publish", {
+      const out = await api<{ content: Content; unchanged?: boolean; version: string }>("/api/publish", {
         content: payload(events, people, headingYear),
+        version: loaded.version,
       });
-      take(out.content, { mock: loaded.mock, repo: loaded.repo, today: loaded.today });
+      take(out.content, { mock: loaded.mock, repo: loaded.repo, today: loaded.today, version: out.version });
       setToast({
         text: out.unchanged ? "Nothing had changed, so nothing was published." : "Published. The website will show the changes in a minute or two.",
         kind: "ok",
       });
     } catch (e) {
       if (e instanceof SignedOut) { router.replace("/"); return; }
-      const err = e as Error & { problems?: string[] };
+      const err = e as ApiError;
+      if (err.status === 409) { setConflict(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       if (err.problems?.length) { setProblems(err.problems); window.scrollTo({ top: 0, behavior: "smooth" }); }
       setToast({ text: err.message || "Publishing failed.", kind: "error" });
     } finally {
@@ -183,13 +189,19 @@ export default function Editor() {
               <section className="intro">
                 <h1>Update the website</h1>
                 <p>Change anything below, then press Publish at the bottom. The website shows your changes about a minute later.</p>
-                {loaded.mock ? (
+                {loaded.mock && (
                   <div className="notice">
                     <strong>Practice copy.</strong> This admin page is not connected to the website yet, so you can
                     try everything but Publish will not change the website.
                   </div>
-                ) : (
-                  <p className="where">Publishing to <code>{loaded.repo}</code></p>
+                )}
+                {conflict && (
+                  <div className="notice notice--error" role="alert">
+                    <strong>Someone else published changes after you opened this page.</strong> So that their changes
+                    aren’t erased, nothing was published. Load the latest version, then make your change again.
+                    Loading it clears what you have typed here, so copy anything long first.
+                    <div style={{ marginTop: 12 }}><button className="btn" onClick={load}>Load the latest version</button></div>
+                  </div>
                 )}
                 {problems.length > 0 && (
                   <div className="notice notice--error" role="alert">
@@ -274,6 +286,8 @@ export default function Editor() {
                   <PeoplePreview members={people.map(r => r.m)} year={headingYear} />
                 </div>
               </section>
+
+              {!loaded.mock && <p className="where">Saves to GitHub: <code>{loaded.repo}</code></p>}
             </>
           )}
         </div>

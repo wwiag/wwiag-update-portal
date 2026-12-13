@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSignedIn } from "../../../lib/auth";
 import { isConnected, readContent, repo, GitHubError } from "../../../lib/github";
-import { todayIn } from "../../../lib/rules.mjs";
+import { todayIn, versionOf } from "../../../lib/rules.mjs";
 import sample from "../../../lib/sample-content.json";
 
 export const dynamic = "force-dynamic";
@@ -22,12 +22,12 @@ export async function GET(req: Request) {
 
   const today = todayIn();
   if (!isConnected()) {
-    return NextResponse.json({ content: sample, mock: true, repo: "", today });
+    return NextResponse.json({ content: sample, mock: true, repo: "", today, version: versionOf(sample) });
   }
 
   try {
     const { content } = await readContent();
-    return NextResponse.json({ content, mock: false, repo: repo(), today });
+    return NextResponse.json({ content, mock: false, repo: repo(), today, version: versionOf(content) });
   } catch (e) {
     const status = e instanceof GitHubError ? 502 : 500;
     const message = e instanceof Error ? e.message : "Could not load the website's content.";

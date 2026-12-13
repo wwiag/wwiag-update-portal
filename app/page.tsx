@@ -49,7 +49,7 @@ export default function SignIn() {
           </div>
         </div>
         <h1>Update the website</h1>
-        <p>For the Planning Group: add events and keep the Planning Group list current.</p>
+        <p>Add events and update the Planning Group list.</p>
         <form onSubmit={signIn}>
           <label className="field">
             <span>Password</span>
@@ -68,10 +68,6 @@ export default function SignIn() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        <p className="signin__foot">
-          Need the password? Ask the Planning Group, or write to{" "}
-          <a href="mailto:wwiagweb@gmail.com">wwiagweb@gmail.com</a>.
-        </p>
       </div>
     </main>
   );

@@ -95,12 +95,12 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .page { padding: 36px 0 140px; }
 .intro h1 { font-size: clamp(30px, 4.4vw, 40px); }
 .intro p { margin-top: 10px; color: var(--muted); max-width: 62ch; }
-.where { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14.5px; color: var(--muted); }
-.where::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-.where code { font: 600 14px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: #fff; border: 1px solid var(--line); padding: 2px 7px; border-radius: 6px; }
+.where { margin: 40px 0 0; font-size: 13.5px; color: var(--muted); }
+.where code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
 .notice { margin-top: 20px; padding: 14px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 15.5px; }
 .notice strong { color: var(--warn-ink); }
 .notice--error { background: var(--maroon-soft); border-color: #efc6d2; color: var(--maroon-deep); }
+.notice--error strong { color: var(--maroon-deep); }
 .notice ul { margin: 8px 0 0; padding-left: 20px; }
 
 .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
@@ -188,7 +188,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .signin p { margin-top: 8px; color: var(--muted); }
 .signin form { margin-top: 24px; display: grid; gap: 16px; }
 .signin .err { color: var(--maroon); font-weight: 600; font-size: 15.5px; }
-.signin__foot { margin-top: 22px; font-size: 14.5px; color: var(--muted); }
 
 .loading { min-height: 60vh; display: grid; place-items: center; color: var(--muted); }
 

@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import {
-  api, prepareImage, longDate, shortDate, parseDate, displayName, sortMembers,
-  type Event, type Member,
+  api, prepareImage, longDate, shortDate, parseDate, displayName, sortMembers, MAX_UPLOAD_BYTES,
+  type Event, type Member, type EventPatch,
 } from "../client";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.wwiag.org").replace(/\/+$/, "");
@@ -37,11 +37,11 @@ export function EventCard({ ev, isNew, today, showErrors, onChange, onRemove }: 
   isNew: boolean;
   today: string;
   showErrors: boolean;
-  onChange: (next: Event) => void;
+  onChange: (patch: EventPatch) => void;
   onRemove: () => void;
 }) {
   const set = (field: keyof Event) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    onChange({ ...ev, [field]: e.target.value });
+    onChange({ [field]: e.target.value });
   const past = parseDate(ev.date) && ev.date < today;
   const bad = (cond: boolean) => (showErrors && cond ? true : undefined);
 
@@ -125,9 +125,10 @@ export function EventCard({ ev, isNew, today, showErrors, onChange, onRemove }: 
 
 /* ---------- Flyer: upload or paste an address ---------- */
 
-function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (next: Event) => void; showErrors: boolean }) {
+function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (patch: EventPatch) => void; showErrors: boolean }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [broken, setBroken] = useState("");  // the address whose preview could not be loaded
   const [local, setLocal] = useState("");  // what was just uploaded, shown before the website updates
   const [pasting, setPasting] = useState(Boolean(ev.flyer) && !ev.flyer.startsWith("/images/"));
   const url = ev.flyer.trim();
@@ -142,11 +143,20 @@ function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (next: 
     setBusy(true);
     try {
       const prepared = await prepareImage(file);
+      const bytes = Math.floor(((prepared.dataUrl.split(",").pop() ?? "").length * 3) / 4);
+      if (bytes > MAX_UPLOAD_BYTES) {
+        setErr(`That picture is ${(Math.ceil(bytes / 104857.6) / 10).toFixed(1)} MB, and the most is 3 MB. Please save it smaller, or as a JPG, and try again.`);
+        return;
+      }
       const out = await api<{ path: string }>("/api/upload", {
         filename: file.name, contentType: prepared.contentType, data: prepared.dataUrl,
       });
       setLocal(prepared.dataUrl);
-      onChange({ ...ev, flyer: out.path, flyerAlt: ev.flyerAlt || (ev.title.trim() ? `Flyer for ${ev.title.trim()}` : "") });
+      // Read the event as it is now, so anything typed during the upload stays.
+      onChange(cur => ({
+        flyer: out.path,
+        flyerAlt: cur.flyerAlt || (cur.title.trim() ? `Flyer for ${cur.title.trim()}` : ""),
+      }));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "The upload failed.");
     } finally {
@@ -157,10 +167,10 @@ function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (next: 
   return (
     <div className="flyer">
       <div className="flyer__thumb">
-        {url && isImage(url)
+        {url && isImage(url) && broken !== src
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={src} alt="" onError={e => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} />
-          : <span>No flyer</span>}
+          ? <img src={src} alt="" onError={() => setBroken(src)} />
+          : <span>{url ? "No preview yet" : "No flyer"}</span>}
       </div>
       <div style={{ display: "grid", gap: 10 }}>
         <div className="flyer__btns">
@@ -171,18 +181,18 @@ function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (next: 
           </label>
           {url && (
             <button type="button" className="btn btn--danger"
-              onClick={() => { onChange({ ...ev, flyer: "", flyerAlt: "" }); setLocal(""); setErr(""); }}>
+              onClick={() => { onChange({ flyer: "", flyerAlt: "" }); setLocal(""); setErr(""); }}>
               Remove flyer
             </button>
           )}
         </div>
-        <small className="hint">JPG, PNG, WebP or GIF, up to 4 MB. It is saved to the website straight away and shows there about a minute after you publish.</small>
+        <small className="hint">JPG, PNG, WebP or GIF. Big pictures are made smaller for you. It is saved to the website straight away and shows there about a minute after you publish.</small>
         {local && !err && <p className="okay">Uploaded. Publish to show it on the website.</p>}
         {err && <p className="bad" role="alert">{err}</p>}
         {url && (
           <label className="field">
             <span>Describe the flyer <span className="opt">(for people using screen readers)</span></span>
-            <input type="text" value={ev.flyerAlt} onChange={e => onChange({ ...ev, flyerAlt: e.target.value })}
+            <input type="text" value={ev.flyerAlt} onChange={e => onChange({ flyerAlt: e.target.value })}
               placeholder={ev.title.trim() ? `Flyer for ${ev.title.trim()}` : "Flyer for the program"} />
           </label>
         )}
@@ -195,7 +205,7 @@ function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (next: 
         {(pasting || (url && !url.startsWith("/images/"))) && (
           <label className="field">
             <span>Picture address</span>
-            <input type="url" inputMode="url" value={ev.flyer} onChange={e => onChange({ ...ev, flyer: e.target.value })}
+            <input type="url" inputMode="url" value={ev.flyer} onChange={e => onChange({ flyer: e.target.value })}
               aria-invalid={showErrors && url && !isImage(url) ? true : undefined}
               placeholder="https://…" />
           </label>
@@ -207,9 +217,9 @@ function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (next: 
 
 /* ---------- One past event: wording only ---------- */
 
-export function PastEvent({ ev, onChange }: { ev: Event; onChange: (next: Event) => void }) {
+export function PastEvent({ ev, onChange }: { ev: Event; onChange: (patch: EventPatch) => void }) {
   const set = (field: keyof Event) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    onChange({ ...ev, [field]: e.target.value });
+    onChange({ [field]: e.target.value });
   return (
     <details>
       <summary>

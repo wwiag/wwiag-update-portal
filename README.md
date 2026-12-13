@@ -31,10 +31,16 @@ Rules the server enforces, whatever the page sends:
   or when someone ticks "This list is right for {year}". Otherwise it stays.
 - "Today" is Massachusetts time, wherever the server runs.
 - Flyers: JPG, PNG, WebP or GIF only (never SVG), checked to really be that
-  kind of image, 4 MB at most, shrunk in the browser to 1,400 pixels first,
-  saved as `images/events/YYYY-MM-DD-name.jpg`, never replacing another file.
-- If two people publish at the same moment, GitHub refuses the second write
-  and the server reads again and retries, so nothing is silently overwritten.
+  kind of image, shrunk in the browser to 1,400 pixels first, 3 MB at most
+  after that (Vercel refuses requests over 4.5 MB, and the picture travels as
+  text a third bigger than the file), saved as
+  `images/events/YYYY-MM-DD-name.jpg`, never replacing another file.
+- The page sends back a fingerprint of the events and Planning Group it
+  loaded (`versionOf` in `lib/rules.mjs`). If someone else has published
+  since, the publish is refused and the page offers to load the latest
+  version, so an out-of-date page can never erase another person's changes.
+  If GitHub refuses the write because the file changed in the moment between
+  reading and writing, the server reads again and checks again.
 
 ## Signing in
 
@@ -49,7 +55,7 @@ still what keeps people out.)
 
 ```bash
 npm install
-npm test              # the publishing rules, 18 tests
+npm test              # the publishing rules, 19 tests
 npm run typecheck
 ```
 
@@ -86,14 +92,16 @@ If that happens, stop the server, delete `.next`, and start again.
    (owner/name) and, once the domain is decided, `NEXT_PUBLIC_SITE_URL`.
    Whoever runs the site types these in; they never go in a file that is
    committed, a README or a message.
-5. Sign in, check the page says "Publishing to" the right repository, publish
+5. Sign in, check the small print at the bottom of the page names the right
+   repository ("Saves to GitHub: ..."), publish
    a harmless change, see it on the website, and change it back.
 
 ## Known limits
 
 - No approval step: a publish goes live straight away.
-- If two people edit at once, the last one to publish wins for anything they
-  both changed.
+- If two people edit at once, the second to press Publish is stopped and has
+  to load the latest version and make their change again; what they typed
+  is not kept.
 - An uploaded flyer is committed straight away, even if the event is never
   published. Unused files can be deleted from `images/events/` in GitHub.
 - The GitHub token expires on the date chosen when it was made. When it does,
