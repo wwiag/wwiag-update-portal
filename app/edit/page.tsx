@@ -6,12 +6,12 @@ import {
   type Content, type Event, type Member, type EventPatch, type ApiError,
 } from "../client";
 import {
-  EventCard, PastEvent, PeopleEditor, PeoplePreview, eventIssues, isBlank, Icon, SITE_URL,
+  EventCard, PastEvent, PeopleEditor, PeoplePreview, eventIssues, isBlank, Icon,
 } from "./parts";
 
 type EventRow = { key: string; ev: Event; isNew: boolean; past: boolean };
 type PersonRow = { key: string; m: Member };
-type Loaded = { content: Content; mock: boolean; repo: string; today: string; version: string };
+type Loaded = { content: Content; mock: boolean; repo: string; today: string; site: string; version: string };
 
 let counter = 0;
 const nextKey = () => `k${++counter}`;
@@ -63,8 +63,8 @@ export default function Editor() {
   const load = useCallback(async () => {
     setLoadError("");
     try {
-      const data = await api<{ content: Content; mock: boolean; repo: string; today: string; version: string }>("/api/content");
-      take(data.content, { mock: data.mock, repo: data.repo, today: data.today, version: data.version });
+      const data = await api<{ content: Content; mock: boolean; repo: string; today: string; site: string; version: string }>("/api/content");
+      take(data.content, { mock: data.mock, repo: data.repo, today: data.today, site: data.site, version: data.version });
     } catch (e) {
       if (e instanceof SignedOut) { router.replace("/"); return; }
       setLoadError(e instanceof Error ? e.message : "Could not load the website's content.");
@@ -139,7 +139,7 @@ export default function Editor() {
         content: payload(events, people, headingYear),
         version: loaded.version,
       });
-      take(out.content, { mock: loaded.mock, repo: loaded.repo, today: loaded.today, version: out.version });
+      take(out.content, { mock: loaded.mock, repo: loaded.repo, today: loaded.today, site: loaded.site, version: out.version });
       setToast({
         text: out.unchanged ? "Nothing had changed, so nothing was published." : "Published. The website will show the changes in a minute or two.",
         kind: "ok",
@@ -159,13 +159,13 @@ export default function Editor() {
     <>
       <header className="top">
         <div className="wrap top__in">
-          <a className="brand" href={SITE_URL} target="_blank" rel="noopener">
+          <a className="brand" href={loaded?.site} target="_blank" rel="noopener">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-mark.svg" alt="" width={42} height={40} />
             <div><b>WWIAG</b><span>Website admin</span></div>
           </a>
           <nav className="top__links">
-            <a href={SITE_URL} target="_blank" rel="noopener">View the website</a>
+            {loaded && <a href={loaded.site} target="_blank" rel="noopener">View the website</a>}
             <button type="button" onClick={() => { if (!dirty || window.confirm("You have changes that are not published. Sign out anyway?")) signOut(); }}>
               Sign out
             </button>
@@ -232,7 +232,7 @@ export default function Editor() {
                     </div>
                   )}
                   {upcoming.map(r => (
-                    <EventCard key={r.key} ev={r.ev} isNew={r.isNew} today={loaded.today} showErrors={showErrors}
+                    <EventCard key={r.key} ev={r.ev} isNew={r.isNew} today={loaded.today} site={loaded.site} showErrors={showErrors}
                       onChange={ev => updateEvent(r.key, ev)} onRemove={() => removeEvent(r)} />
                   ))}
                 </div>

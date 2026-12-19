@@ -5,7 +5,6 @@ import {
   type Event, type Member, type EventPatch,
 } from "../client";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.wwiag.org").replace(/\/+$/, "");
 
 const isLink = (s: string) => /^(https?:\/\/|mailto:)\S+$/i.test(s.trim());
 const isImage = (s: string) => /^https?:\/\/\S+$/i.test(s.trim()) || /^\/[^/\s]\S*$/.test(s.trim());
@@ -32,10 +31,11 @@ export { Icon };
 
 /* ---------- One upcoming event ---------- */
 
-export function EventCard({ ev, isNew, today, showErrors, onChange, onRemove }: {
+export function EventCard({ ev, isNew, today, site, showErrors, onChange, onRemove }: {
   ev: Event;
   isNew: boolean;
   today: string;
+  site: string;
   showErrors: boolean;
   onChange: (patch: EventPatch) => void;
   onRemove: () => void;
@@ -94,7 +94,7 @@ export function EventCard({ ev, isNew, today, showErrors, onChange, onRemove }: 
 
         <div className="card__more">
           <h4>Flyer <span className="opt" style={{ fontWeight: 400, color: "var(--muted)" }}>(optional)</span></h4>
-          <FlyerField ev={ev} onChange={onChange} showErrors={showErrors} />
+          <FlyerField ev={ev} site={site} onChange={onChange} showErrors={showErrors} />
         </div>
 
         <div className="card__more">
@@ -125,14 +125,14 @@ export function EventCard({ ev, isNew, today, showErrors, onChange, onRemove }: 
 
 /* ---------- Flyer: upload or paste an address ---------- */
 
-function FlyerField({ ev, onChange, showErrors }: { ev: Event; onChange: (patch: EventPatch) => void; showErrors: boolean }) {
+function FlyerField({ ev, site, onChange, showErrors }: { ev: Event; site: string; onChange: (patch: EventPatch) => void; showErrors: boolean }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [broken, setBroken] = useState("");  // the address whose preview could not be loaded
   const [local, setLocal] = useState("");  // what was just uploaded, shown before the website updates
   const [pasting, setPasting] = useState(Boolean(ev.flyer) && !ev.flyer.startsWith("/images/"));
   const url = ev.flyer.trim();
-  const src = local || (url.startsWith("/") ? SITE_URL + url : url);
+  const src = local || (url.startsWith("/") ? site + url : url);
 
   async function upload(file: File) {
     setErr("");

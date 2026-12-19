@@ -90,7 +90,11 @@ If that happens, stop the server, delete `.next`, and start again.
    Contents: Read and write. Note when it expires.
 4. In the admin project's Vercel settings, add `ADMIN_PASSWORD`,
    `TOKEN_SECRET` (`openssl rand -hex 32`), `GITHUB_TOKEN`, `GITHUB_REPO`
-   (owner/name) and, once the domain is decided, `NEXT_PUBLIC_SITE_URL`.
+   (owner/name) and `SITE_URL`, the website's address (now
+   `https://wwiag-website.vercel.app`, later `https://www.wwiag.org`). It is
+   read on the server, so Vercel lets it be secret like the others; a
+   `NEXT_PUBLIC_` setting could not be, and teams that make every new
+   setting secret could not save one. Redeploy after changing any setting.
    Whoever runs the site types these in; they never go in a file that is
    committed, a README or a message.
 5. Sign in, check the small print at the bottom of the page names the right

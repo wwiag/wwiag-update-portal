@@ -33,7 +33,7 @@ export TOKEN_SECRET="test-secret-for-the-pretend-github-only-0123456789abcdef"
 export GITHUB_TOKEN="test-token"
 export GITHUB_REPO="local/wwiag-website-copy"
 export GITHUB_API_URL="http://localhost:8271"
-export NEXT_PUBLIC_SITE_URL="http://localhost:8271"
+export SITE_URL="http://localhost:8271"
 
 # A separate build folder, so this never collides with `npm run dev`.
 export NEXT_DIST_DIR=".next-test"
