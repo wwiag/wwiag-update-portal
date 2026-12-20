@@ -97,9 +97,9 @@ If that happens, stop the server, delete `.next`, and start again.
    setting secret could not save one. Redeploy after changing any setting.
    Whoever runs the site types these in; they never go in a file that is
    committed, a README or a message.
-5. Sign in, check the small print at the bottom of the page names the right
-   repository ("Saves to GitHub: ..."), publish
-   a harmless change, see it on the website, and change it back.
+5. Sign in, publish a harmless change, see it on the website, and change
+   it back. (If it lands in the wrong place, check `GITHUB_REPO`: the
+   page no longer prints the repository name, by Taymour's choice.)
 
 ## Known limits
 

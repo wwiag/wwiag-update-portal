@@ -11,7 +11,7 @@ import {
 
 type EventRow = { key: string; ev: Event; isNew: boolean; past: boolean };
 type PersonRow = { key: string; m: Member };
-type Loaded = { content: Content; mock: boolean; repo: string; today: string; site: string; version: string };
+type Loaded = { content: Content; mock: boolean; today: string; site: string; version: string };
 
 let counter = 0;
 const nextKey = () => `k${++counter}`;
@@ -49,7 +49,8 @@ export default function Editor() {
     const content = normalise(raw);
     const ev = [...content.events].sort((a, b) => a.date.localeCompare(b.date))
       .map(e => ({ key: nextKey(), ev: e, isNew: false, past: Boolean(e.date) && e.date < info.today }));
-    const pp = content.planningGroup.members.map(m => ({ key: nextKey(), m }));
+    // Show the names A to Z, the same order as the website and the preview.
+    const pp = sortMembers(content.planningGroup.members).map(m => ({ key: nextKey(), m }));
     setLoaded({ content, ...info });
     setEvents(ev);
     setPeople(pp);
@@ -63,8 +64,8 @@ export default function Editor() {
   const load = useCallback(async () => {
     setLoadError("");
     try {
-      const data = await api<{ content: Content; mock: boolean; repo: string; today: string; site: string; version: string }>("/api/content");
-      take(data.content, { mock: data.mock, repo: data.repo, today: data.today, site: data.site, version: data.version });
+      const data = await api<{ content: Content; mock: boolean; today: string; site: string; version: string }>("/api/content");
+      take(data.content, { mock: data.mock, today: data.today, site: data.site, version: data.version });
     } catch (e) {
       if (e instanceof SignedOut) { router.replace("/"); return; }
       setLoadError(e instanceof Error ? e.message : "Could not load the website's content.");
@@ -139,7 +140,7 @@ export default function Editor() {
         content: payload(events, people, headingYear),
         version: loaded.version,
       });
-      take(out.content, { mock: loaded.mock, repo: loaded.repo, today: loaded.today, site: loaded.site, version: out.version });
+      take(out.content, { mock: loaded.mock, today: loaded.today, site: loaded.site, version: out.version });
       setToast({
         text: out.unchanged ? "Nothing had changed, so nothing was published." : "Published. The website will show the changes in a minute or two.",
         kind: "ok",
@@ -209,11 +210,6 @@ export default function Editor() {
                     <ul>{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>
                   </div>
                 )}
-                <nav className="jump" aria-label="Sections">
-                  <a href="#upcoming">Upcoming events</a>
-                  <a href="#past">Past events</a>
-                  <a href="#planning">Planning Group</a>
-                </nav>
               </section>
 
               <section className="section" id="upcoming" aria-labelledby="upcoming-h">
@@ -228,7 +224,7 @@ export default function Editor() {
                   {upcoming.length === 0 && (
                     <div className="empty">
                       <h3>No upcoming events.</h3>
-                      <p>The website says “No upcoming programs right now” and invites people to join the email list. Add an event to show it instead.</p>
+                      <p>Until you add one, the website says “No upcoming programs right now.”</p>
                     </div>
                   )}
                   {upcoming.map(r => (
@@ -242,7 +238,7 @@ export default function Editor() {
                 <div className="section__head">
                   <div>
                     <h2 id="past-h">Past events</h2>
-                    <p>Events from 2025 on. They stay on the Past events page as the group’s record, so they can’t be removed, but you can fix their wording. Programs from 1988 to 2024 are part of the website itself.</p>
+                    <p>They stay on the Past events page as the group’s record, so they can’t be removed. You can still fix their wording.</p>
                   </div>
                 </div>
                 <div className="section__body">
@@ -287,7 +283,6 @@ export default function Editor() {
                 </div>
               </section>
 
-              {!loaded.mock && <p className="where">Saves to GitHub: <code>{loaded.repo}</code></p>}
             </>
           )}
         </div>

@@ -186,7 +186,7 @@ function FlyerField({ ev, site, onChange, showErrors }: { ev: Event; site: strin
             </button>
           )}
         </div>
-        <small className="hint">JPG, PNG, WebP or GIF. Big pictures are made smaller for you. It is saved to the website straight away and shows there about a minute after you publish.</small>
+        <small className="hint">JPG, PNG, WebP or GIF. Big pictures are made smaller for you.</small>
         {local && !err && <p className="okay">Uploaded. Publish to show it on the website.</p>}
         {err && <p className="bad" role="alert">{err}</p>}
         {url && (
@@ -197,8 +197,7 @@ function FlyerField({ ev, site, onChange, showErrors }: { ev: Event; site: strin
           </label>
         )}
         {!pasting && !url && (
-          <button type="button" className="hint" onClick={() => setPasting(true)}
-            style={{ background: "none", border: 0, padding: 0, textAlign: "left", cursor: "pointer", textDecoration: "underline" }}>
+          <button type="button" className="hint linkbtn" onClick={() => setPasting(true)}>
             Or use a picture that is already online
           </button>
         )}
@@ -309,7 +308,7 @@ export function PeoplePreview({ members, year }: { members: Member[]; year: numb
   const sorted = sortMembers(members);
   return (
     <div className="card" style={{ background: "var(--bg-soft)" }}>
-      <p className="hint" style={{ fontWeight: 600 }}>How it will look on the website, A to Z by last name</p>
+      <p className="hint" style={{ fontWeight: 600 }}>How it will look on the website</p>
       <p className="heading-preview" style={{ marginTop: 10 }}>The following are members of the Planning Group for {year}</p>
       <ul className="names">
         {sorted.map((m, i) => <li key={i}>{displayName(m)}</li>)}

@@ -10,9 +10,9 @@ export const dynamic = "force-dynamic";
 /**
  * GET -> the live content.json from the website's repository, plus today's
  * date in Massachusetts (so the page splits upcoming and past the same way
- * the server checks them) and the repository name (shown on screen, so a
- * wrong GITHUB_REPO is obvious before anyone publishes), and the public
- * website's address from SITE_URL.
+ * the server checks them), the repository name (not shown on the page, but
+ * here for checking GITHUB_REPO), and the public website's address from
+ * SITE_URL.
  *
  * With no GitHub token set, it returns a copy of the website's content
  * marked `mock: true`. The page shows a warning and publishing refuses.

@@ -27,6 +27,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg-soft); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
+button { font: inherit; }
 a { color: var(--maroon); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { color: var(--maroon-deep); }
 :focus-visible { outline: 2px solid var(--maroon); outline-offset: 2px; }
@@ -95,17 +96,11 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .page { padding: 36px 0 140px; }
 .intro h1 { font-size: clamp(30px, 4.4vw, 40px); }
 .intro p { margin-top: 10px; color: var(--muted); max-width: 62ch; }
-.where { margin: 40px 0 0; font-size: 13.5px; color: var(--muted); }
-.where code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
 .notice { margin-top: 20px; padding: 14px 16px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 15.5px; }
 .notice strong { color: var(--warn-ink); }
 .notice--error { background: var(--maroon-soft); border-color: #efc6d2; color: var(--maroon-deep); }
 .notice--error strong { color: var(--maroon-deep); }
 .notice ul { margin: 8px 0 0; padding-left: 20px; }
-
-.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
-.jump a { font-weight: 600; font-size: 15.5px; text-decoration: none; padding: 9px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink); }
-.jump a:hover { border-color: var(--maroon); color: var(--maroon); }
 
 .section { margin-top: 40px; scroll-margin-top: 16px; }
 .section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -147,6 +142,8 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .flyer__btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .flyer label.btn input { display: none; }
 .okay { color: var(--ok); font-size: 14.5px; }
+.linkbtn { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+.linkbtn:hover { color: var(--maroon); }
 .bad { color: var(--maroon); font-size: 14.5px; font-weight: 600; }
 
 /* Sign-up button preview */
