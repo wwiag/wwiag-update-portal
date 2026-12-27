@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isSignedIn } from "../../../lib/auth";
-import { isConnected, readContent, repo, GitHubError } from "../../../lib/github";
+import { isConnected, readContent, repo, setup, GitHubError } from "../../../lib/github";
 import { todayIn, versionOf } from "../../../lib/rules.mjs";
 import { siteUrl } from "../../../lib/site";
 import sample from "../../../lib/sample-content.json";
@@ -14,8 +14,9 @@ export const dynamic = "force-dynamic";
  * here for checking GITHUB_REPO), and the public website's address from
  * SITE_URL.
  *
- * With no GitHub token set, it returns a copy of the website's content
- * marked `mock: true`. The page shows a warning and publishing refuses.
+ * When GITHUB_TOKEN or GITHUB_REPO is missing or wrong, it returns a copy
+ * of the website's content marked `mock: true`, with what needs fixing in
+ * `setup`. The page shows a warning and publishing refuses.
  */
 export async function GET(req: Request) {
   if (!isSignedIn(req)) {
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
   const today = todayIn();
   const site = siteUrl();
   if (!isConnected()) {
-    return NextResponse.json({ content: sample, mock: true, repo: "", today, site, version: versionOf(sample) });
+    return NextResponse.json({ content: sample, mock: true, setup: setup(), repo: "", today, site, version: versionOf(sample) });
   }
 
   try {

@@ -11,7 +11,7 @@ import {
 
 type EventRow = { key: string; ev: Event; isNew: boolean; past: boolean };
 type PersonRow = { key: string; m: Member };
-type Loaded = { content: Content; mock: boolean; today: string; site: string; version: string };
+type Loaded = { content: Content; mock: boolean; setup?: string[]; today: string; site: string; version: string };
 
 let counter = 0;
 const nextKey = () => `k${++counter}`;
@@ -64,8 +64,8 @@ export default function Editor() {
   const load = useCallback(async () => {
     setLoadError("");
     try {
-      const data = await api<{ content: Content; mock: boolean; today: string; site: string; version: string }>("/api/content");
-      take(data.content, { mock: data.mock, today: data.today, site: data.site, version: data.version });
+      const data = await api<Loaded>("/api/content");
+      take(data.content, { mock: data.mock, setup: data.setup, today: data.today, site: data.site, version: data.version });
     } catch (e) {
       if (e instanceof SignedOut) { router.replace("/"); return; }
       setLoadError(e instanceof Error ? e.message : "Could not load the website's content.");
@@ -140,7 +140,7 @@ export default function Editor() {
         content: payload(events, people, headingYear),
         version: loaded.version,
       });
-      take(out.content, { mock: loaded.mock, today: loaded.today, site: loaded.site, version: out.version });
+      take(out.content, { mock: loaded.mock, setup: loaded.setup, today: loaded.today, site: loaded.site, version: out.version });
       setToast({
         text: out.unchanged ? "Nothing had changed, so nothing was published." : "Published. The website will show the changes in a minute or two.",
         kind: "ok",
@@ -192,8 +192,9 @@ export default function Editor() {
                 <p>Change anything below, then press Publish at the bottom. The website shows your changes about a minute later.</p>
                 {loaded.mock && (
                   <div className="notice">
-                    <strong>Practice copy.</strong> This admin page is not connected to the website yet, so you can
-                    try everything but Publish will not change the website.
+                    <strong>Practice copy: publishing is off.</strong> This page can’t reach the website because a
+                    setting needs fixing. {loaded.setup?.join(" ")} Whoever runs the site can fix it in Vercel:
+                    open this project, go to Settings, then Environment Variables, and redeploy afterwards.
                   </div>
                 )}
                 {conflict && (
@@ -292,9 +293,10 @@ export default function Editor() {
         <div className="bar">
           <div className="wrap bar__in">
             <p className="bar__state" aria-live="polite">
-              {dirty ? <><b>You have changes</b> that are not on the website yet.</> : "Everything is published."}
+              {loaded.mock ? "Practice copy. Nothing here reaches the website."
+                : dirty ? <><b>You have changes</b> that are not on the website yet.</> : "Everything is published."}
             </p>
-            <button type="button" className="btn btn--solid" onClick={publish} disabled={busy || !dirty}>
+            <button type="button" className="btn btn--solid" onClick={publish} disabled={busy || !dirty || loaded.mock}>
               {busy ? "Publishing…" : "Publish"}
             </button>
           </div>

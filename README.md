@@ -55,7 +55,7 @@ still what keeps people out.)
 
 ```bash
 npm install
-npm test              # the publishing rules, 19 tests
+npm test              # the publishing rules and settings, 24 tests
 npm run typecheck
 ```
 
@@ -74,7 +74,8 @@ the website again. Never point a test at the group's real repository.
 
 **With the real settings:** copy `.env.local.example` to `.env.local`, fill it
 in, and run `npm run dev` (http://localhost:3006). With no `GITHUB_TOKEN`, the
-page shows a practice copy of the website's content and Publish refuses.
+page shows a practice copy of the website's content, says which setting is
+missing, and Publish is off.
 
 Don't run `npm run build` while `npm run dev` is running: it breaks `.next`.
 If that happens, stop the server, delete `.next`, and start again.
@@ -83,18 +84,18 @@ If that happens, stop the server, delete `.next`, and start again.
 
 1. The website repository lives in the group's GitHub account, and Vercel
    hosts it (Framework preset: Other, no build command).
-2. This admin app's code is in its own private repository,
-   `AstroCode12345/wwiag-admin-portal`. Import it into Vercel as a second
-   project (Next.js).
-3. Make a **fine-grained** GitHub token: only the website repository,
-   Contents: Read and write. Note when it expires.
+2. This admin app's code is in its own repository, `wwiag/wwiag-update-portal`
+   (public). Import it into Vercel as a second project (Next.js).
+3. Signed in to GitHub as the account that owns the website repository, make a
+   **fine-grained** token: only that repository, Contents: Read and write.
+   Note when it expires.
 4. In the admin project's Vercel settings, add `ADMIN_PASSWORD`,
    `TOKEN_SECRET` (`openssl rand -hex 32`), `GITHUB_TOKEN`, `GITHUB_REPO`
-   (owner/name) and `SITE_URL`, the website's address (now
-   `https://wwiag-website.vercel.app`, later `https://www.wwiag.org`). It is
-   read on the server, so Vercel lets it be secret like the others; a
-   `NEXT_PUBLIC_` setting could not be, and teams that make every new
-   setting secret could not save one. Redeploy after changing any setting.
+   (owner/name, the repository Vercel builds wwiag.org from) and `SITE_URL`,
+   the website's address (`https://www.wwiag.org`). It is read on the server,
+   so Vercel lets it be secret like the others; a `NEXT_PUBLIC_` setting could
+   not be, and teams that make every new setting secret could not save one.
+   Redeploy after changing any setting.
    Whoever runs the site types these in; they never go in a file that is
    committed, a README or a message.
 5. Sign in, publish a harmless change, see it on the website, and change
@@ -119,6 +120,7 @@ If that happens, stop the server, delete `.next`, and start again.
 |---|---|
 | `lib/rules.mjs` | What may be published, and how. Plain JavaScript, tested by `npm test` |
 | `lib/auth.ts` | The password, sign-in tokens and the wrong-password limit |
+| `lib/settings.mjs` | Checks GITHUB_TOKEN and GITHUB_REPO, and says what is wrong |
 | `lib/github.ts` | Reading and writing files in the website repository |
 | `app/api/*` | `auth` (sign in), `content` (load), `publish`, `upload` (flyers) |
 | `app/page.tsx` | The sign-in screen |

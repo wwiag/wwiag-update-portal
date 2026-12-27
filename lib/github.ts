@@ -6,13 +6,15 @@
  * when it sees one, usually within a minute or two.
  */
 
+import { repoName, setupIssues } from "./settings.mjs";
+
 export const CONTENT_FILE = "content.json";
 
 // Read the settings inside each request, never once when the file loads.
 // The ICB admin once kept publishing to an old repository after the
 // setting had been corrected, because a value read at load time stuck.
 export function repo() {
-  return (process.env.GITHUB_REPO ?? "").trim();
+  return repoName(process.env.GITHUB_REPO);
 }
 
 function token() {
@@ -25,10 +27,14 @@ function apiBase() {
   return (process.env.GITHUB_API_URL || "https://api.github.com").replace(/\/+$/, "");
 }
 
+/** What is missing or wrong in the settings, in plain sentences. */
+export function setup(): string[] {
+  return setupIssues(process.env.GITHUB_TOKEN, process.env.GITHUB_REPO);
+}
+
 /** Is there a real token and a sensible repository name? */
 export function isConnected() {
-  const t = token();
-  return Boolean(t) && !/^(ghp_|github_pat_)?x{4,}/i.test(t) && /^[\w.-]+\/[\w.-]+$/.test(repo());
+  return setup().length === 0;
 }
 
 function url(path: string) {

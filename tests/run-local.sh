@@ -6,6 +6,8 @@
 #   bash tests/run-local.sh          admin page on http://localhost:3007
 #                                    copied website on http://localhost:8271
 #   bash tests/run-local.sh --fresh  copy the website again first
+#   bash tests/run-local.sh --practice  leave the GitHub token out, to see
+#                                       what people see when it is missing
 #
 # Sign in with the test password below. These are test values for the
 # pretend GitHub only, never the real ones: those go in .env.local and in
@@ -30,7 +32,7 @@ trap 'kill $FAKE 2>/dev/null' EXIT
 
 export ADMIN_PASSWORD="wwiag-admin"
 export TOKEN_SECRET="test-secret-for-the-pretend-github-only-0123456789abcdef"
-export GITHUB_TOKEN="test-token"
+[ "$1" = "--practice" ] || export GITHUB_TOKEN="test-token"
 export GITHUB_REPO="local/wwiag-website-copy"
 export GITHUB_API_URL="http://localhost:8271"
 export SITE_URL="http://localhost:8271"
